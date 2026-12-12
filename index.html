@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>14.1 平移 · 第13题(2) 面积巧解</title>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-light: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --accent-orange: #ea580c;
+      --accent-red: #dc2626;
+      --accent-teal: #0d9488;
+      --accent-gold: #f59e0b;
+      --sub-bg: #0f172a;
+      --sub-text: #f8fafc;
+      --sub-hl: #fbbf24;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 12px 32px -8px rgba(15, 23, 42, 0.12), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(135deg, #e2e8f0 0%, #f8fafc 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    /* 极简单屏居中白底圆角卡片 */
+    .lesson-card {
+      width: 100%;
+      max-width: 850px;
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      padding: 16px 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* 顶部紧凑标题与已知条件胶囊 */
+    .header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-tag {
+      background: var(--primary);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .lesson-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .given-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12.5px;
+      color: #334155;
+      font-weight: 500;
+    }
+
+    .given-pill strong {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .given-pill .target-q {
+      color: var(--accent-orange);
+      font-weight: 700;
+    }
+
+    /* 核心画布区（纯净无遮挡） */
+    .stage {
+      width: 100%;
+      height: 315px;
+      background: #fafcff;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      user-select: none;
+    }
+
+    /* 按需显隐专属互动栏 */
+    .step-widget {
+      min-height: 44px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .widget-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .widget-label {
+      font-weight: 600;
+      color: #334155;
+      font-size: 12.5px;
+    }
+
+    .widget-btn {
+      appearance: none;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .widget-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .widget-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+
+    .widget-btn.orange.active {
+      background: var(--accent-orange);
+      border-color: var(--accent-orange);
+      box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);
+    }
+
+    .widget-btn.teal.active {
+      background: var(--accent-teal);
+      border-color: var(--accent-teal);
+      box-shadow: 0 2px 6px rgba(13, 148, 136, 0.25);
+    }
+
+    .formula-chip {
+      background: #eef2ff;
+      color: #1e3a8a;
+      border: 1px solid #c7d2fe;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: "Cambria Math", "Times New Roman", serif;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .dist-badge {
+      min-width: 68px;
+      text-align: center;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 5px;
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 底部深色高亮字幕框 */
+    .subtitle-box {
+      background: var(--sub-bg);
+      color: var(--sub-text);
+      border-radius: var(--radius-md);
+      padding: 11px 16px;
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      line-height: 1.5;
+      font-size: 14px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .step-badge-sub {
+      flex-shrink: 0;
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--sub-hl);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .subtitle-text {
+      flex: 1;
+    }
+
+    .subtitle-text .hl {
+      color: var(--sub-hl);
+      font-weight: 700;
+    }
+
+    .subtitle-text .hl-cyan {
+      color: #38bdf8;
+      font-weight: 700;
+    }
+
+    /* 底部进度点与标准控制栏 */
+    .controls-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 2px;
+    }
+
+    .step-indicators {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-dot {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+      transition: all 0.2s ease;
+    }
+
+    .step-dot .dot-circle {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      transition: all 0.2s ease;
+    }
+
+    .step-dot[data-step="0"].active { background: #eff6ff; color: #2563eb; }
+    .step-dot[data-step="0"].active .dot-circle { background: #2563eb; transform: scale(1.2); }
+
+    .step-dot[data-step="1"].active { background: #fef2f2; color: #dc2626; }
+    .step-dot[data-step="1"].active .dot-circle { background: #dc2626; transform: scale(1.2); }
+
+    .step-dot[data-step="2"].active { background: #fff7ed; color: #ea580c; }
+    .step-dot[data-step="2"].active .dot-circle { background: #ea580c; transform: scale(1.2); }
+
+    .step-dot[data-step="3"].active { background: #f0fdfa; color: #0d9488; }
+    .step-dot[data-step="3"].active .dot-circle { background: #0d9488; transform: scale(1.2); }
+
+    .btn-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .ctrl-btn:hover:not(:disabled) {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .ctrl-btn.primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      min-width: 108px;
+      justify-content: center;
+    }
+
+    .ctrl-btn.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .ctrl-btn.speed-btn {
+      min-width: 58px;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* SVG 文本与动效样式 */
+    .svg-pt-label {
+      font-size: 15px;
+      font-weight: 700;
+      fill: #0f172a;
+      font-style: italic;
+      font-family: "Times New Roman", Georgia, serif;
+    }
+
+    .svg-dim-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .fade-el {
+      transition: opacity 0.35s ease;
+    }
+
+    @media (max-width: 680px) {
+      .lesson-card { padding: 12px; gap: 8px; }
+      .stage { height: 260px; }
+      .step-dot .dot-text { display: none; }
+      .subtitle-box { font-size: 13px; padding: 9px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="lesson-card" role="main">
+    <!-- 顶部紧凑标题与已知条件胶囊 -->
+    <header class="header-bar">
+      <div class="title-group">
+        <span class="badge-tag">14.1 平移</span>
+        <h1 class="lesson-title">第13题(2) 面积巧解</h1>
+      </div>
+      <div class="given-pill" aria-label="已知条件">
+        <span>Rt△ABC ≌ Rt△DEF</span>
+        <span>|</span>
+        <span>BC=<strong>6</strong>, AB=<strong>8</strong>, AC=<strong>10</strong></span>
+        <span>|</span>
+        <span>BD=<strong>6.4cm</strong></span>
+        <span>|</span>
+        <span class="target-q">求 S△EBF</span>
+      </div>
+    </header>
+
+    <!-- 核心画布区：纯净 2D SVG（精准比例 1cm = 26px） -->
+    <section class="stage" aria-label="几何动态演示画布">
+      <svg id="geoSvg" viewBox="0 0 800 315" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- 细微网格背景 -->
+          <pattern id="gridPattern" width="26" height="26" patternUnits="userSpaceOnUse">
+            <path d="M 26 0 L 0 0 0 26" fill="none" stroke="#e2e8f0" stroke-width="0.6" opacity="0.55" />
+          </pattern>
+          <!-- 目标三角形阴影渐变 -->
+          <linearGradient id="ebfGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.42" />
+            <stop offset="100%" stop-color="#14b8a6" stop-opacity="0.38" />
+          </linearGradient>
+          <!-- 箭头标记 -->
+          <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+          </marker>
+        </defs>
+
+        <!-- 背景网格 -->
+        <rect x="0" y="0" width="800" height="315" fill="url(#gridPattern)" />
+
+        <!-- 共线基准直线 (B, C, D, F 所在直线) -->
+        <line x1="60" y1="248" x2="740" y2="248" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" />
+
+        <!-- 固定三角形 △DEF: D(315,248), F(575,248), E(481.4, 123.2) -->
+        <g id="triDEF">
+          <polygon id="polyDEF" points="315,248 481.4,123.2 575,248" fill="#f1f5f9" fill-opacity="0.7" stroke="#334155" stroke-width="2.2" stroke-linejoin="round" />
+        </g>
+
+        <!-- 目标阴影三角形 △EBF (步骤4显示): E(481.4,123.2), B(481.4,248), F(575,248) -->
+        <g id="layerEBF" class="fade-el" opacity="0">
+          <polygon points="481.4,123.2 481.4,248 575,248" fill="url(#ebfGrad)" stroke="#0f766e" stroke-width="2.4" stroke-linejoin="round" />
+        </g>
+
+        <!-- 可平移三角形 △ABC (基准为图①: B(159,248), A(159,40), C(315,248)) -->
+        <g id="triABC" transform="translate(0, 0)">
+          <polygon points="159,248 159,40 315,248" fill="#3b82f6" fill-opacity="0.11" stroke="#2563eb" stroke-width="2.3" stroke-linejoin="round" />
+          <!-- ∠B 直角符号（随 △ABC 一起平移） -->
+          <polyline id="rightAngleB" points="159,234 173,234 173,248" fill="none" stroke="#2563eb" stroke-width="1.8" />
+          <!-- 顶点与点位标签（自动错位防遮挡） -->
+          <circle cx="159" cy="40" r="3.5" fill="#2563eb" />
+          <text x="150" y="30" class="svg-pt-label" fill="#1d4ed8">A</text>
+
+          <circle cx="159" cy="248" r="3.5" fill="#2563eb" />
+          <text id="labelB" x="153" y="268" class="svg-pt-label" fill="#1d4ed8">B</text>
+
+          <circle cx="315" cy="248" r="3.5" fill="#2563eb" />
+          <text id="labelC" x="321" y="268" class="svg-pt-label" fill="#1d4ed8">C</text>
+        </g>
+
+        <!-- 步骤1：平移方向指示箭头 -->
+        <g id="layerTranslateArrow" class="fade-el" opacity="0">
+          <line x1="190" y1="68" x2="450" y2="68" stroke="#2563eb" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrowBlue)" />
+          <text x="320" y="60" text-anchor="middle" class="svg-dim-label" fill="#2563eb">向右平移 12.4 cm</text>
+        </g>
+
+        <!-- 步骤2 & 3：高亮边层（全等对应边 / 面积法视角） -->
+        <g id="layerHighlights" class="fade-el" opacity="0">
+          <!-- 直角边 DE=8, EF=6 高亮 -->
+          <line id="hlDE" x1="315" y1="248" x2="481.4" y2="123.2" stroke="#2563eb" stroke-width="4" stroke-linecap="round" opacity="0" />
+          <line id="hlEF" x1="481.4" y1="123.2" x2="575" y2="248" stroke="#2563eb" stroke-width="4" stroke-linecap="round" opacity="0" />
+          <!-- 斜边 DF=10 高亮 -->
+          <line id="hlDF" x1="315" y1="248" x2="575" y2="248" stroke="#ea580c" stroke-width="4" stroke-linecap="round" opacity="0" />
+          <!-- 高 EB 高亮 -->
+          <line id="hlEB" x1="481.4" y1="123.2" x2="481.4" y2="248" stroke="#ea580c" stroke-width="4" stroke-linecap="round" opacity="0" />
+          <!-- 底 BF 高亮 -->
+          <line id="hlBF" x1="481.4" y1="248" x2="575" y2="248" stroke="#0d9488" stroke-width="4.5" stroke-linecap="round" opacity="0" />
+        </g>
+
+        <!-- 红色直角符号层（∠DEF=90° 与 ∠EBF=90°） -->
+        <g id="layerRightAngles" class="fade-el" opacity="0">
+          <!-- ∠DEF 精准旋转直角符号 -->
+          <polyline points="470.2,131.6 478.6,142.8 489.8,134.4" fill="none" stroke="#dc2626" stroke-width="2.2" />
+          <!-- ∠EBF 直角符号 -->
+          <polyline points="481.4,233 496.4,233 496.4,248" fill="none" stroke="#dc2626" stroke-width="2.2" />
+        </g>
+
+        <!-- 尺寸标注层：DE=8, EF=6, DF=10 -->
+        <g id="layerDimsDEF" class="fade-el" opacity="0">
+          <text x="386" y="175" text-anchor="middle" class="svg-dim-label" fill="#1e40af">DE = 8cm</text>
+          <text x="556" y="175" text-anchor="middle" class="svg-dim-label" fill="#1e40af">EF = 6cm</text>
+          <text id="textDF" x="445" y="299" text-anchor="middle" class="svg-dim-label" fill="#c2410c">DF = 10cm</text>
+          <!-- DF 总长括号 -->
+          <path d="M 315 278 L 315 284 L 575 284 L 575 278" fill="none" stroke="#c2410c" stroke-width="1.5" />
+        </g>
+
+        <!-- 尺寸标注层：高 EB -->
+        <g id="layerDimEB" class="fade-el" opacity="0">
+          <text id="textEB" x="442" y="196" text-anchor="middle" class="svg-dim-label" fill="#ea580c">EB = ?</text>
+        </g>
+
+        <!-- 尺寸标注层：BD=6.4cm, BF=3.6cm -->
+        <g id="layerDimsBase" class="fade-el" opacity="0">
+          <!-- BD 括号 -->
+          <path d="M 315 256 L 315 262 L 480 262 L 480 256" fill="none" stroke="#475569" stroke-width="1.4" />
+          <text x="398" y="275" text-anchor="middle" class="svg-dim-label" fill="#475569">BD = 6.4cm</text>
+          <!-- BF 括号 -->
+          <path d="M 483 256 L 483 262 L 575 262 L 575 256" fill="none" stroke="#0d9488" stroke-width="1.6" />
+          <text x="529" y="275" text-anchor="middle" class="svg-dim-label" fill="#0d9488">BF = 3.6cm</text>
+        </g>
+
+        <!-- 固定顶点 D, E, F 圆点与标签（始终在最顶层防遮挡） -->
+        <g id="fixedPoints">
+          <circle cx="315" cy="248" r="3.8" fill="#0f172a" />
+          <text id="labelD" x="297" y="268" class="svg-pt-label">D</text>
+
+          <circle cx="481.4" cy="123.2" r="4" fill="#dc2626" />
+          <text x="466" y="114" class="svg-pt-label" fill="#b91c1c">E</text>
+
+          <circle cx="575" cy="248" r="3.8" fill="#0f172a" />
+          <text x="571" y="268" class="svg-pt-label">F</text>
+        </g>
+      </svg>
+    </section>
+
+    <!-- 按需显隐专属互动栏 -->
+    <section id="stepWidget" class="step-widget" aria-label="当前步骤互动操作栏">
+      <!-- 由 JS 动态渲染 -->
+    </section>
+
+    <!-- 底部深色高亮字幕框 -->
+    <section class="subtitle-box" aria-live="polite">
+      <span id="subBadge" class="step-badge-sub">第1步 · 审题</span>
+      <div id="subText" class="subtitle-text"></div>
+    </section>
+
+    <!-- 彩色圆点进度指示器与标准控制栏 -->
+    <footer class="controls-footer">
+      <nav class="step-indicators" aria-label="教学步骤导航">
+        <button class="step-dot active" data-step="0" title="第1步：审题与平移还原">
+          <span class="dot-circle"></span><span class="dot-text">1.平移还原</span>
+        </button>
+        <button class="step-dot" data-step="1" title="第2步：全等边长与隐含垂直">
+          <span class="dot-circle"></span><span class="dot-text">2.全等垂直</span>
+        </button>
+        <button class="step-dot" data-step="2" title="第3步：等面积法求高EB">
+          <span class="dot-circle"></span><span class="dot-text">3.等面积求高</span>
+        </button>
+        <button class="step-dot" data-step="3" title="第4步：求底BF与最终面积">
+          <span class="dot-circle"></span><span class="dot-text">4.求底算面积</span>
+        </button>
+      </nav>
+
+      <div class="btn-bar">
+        <button id="btnPrev" class="ctrl-btn" title="上一步 (←)">上一步</button>
+        <button id="btnPlay" class="ctrl-btn primary" title="播放/暂停讲解 (空格)">▶ 播放讲解</button>
+        <button id="btnNext" class="ctrl-btn" title="下一步 (→)">下一步</button>
+        <button id="btnSpeed" class="ctrl-btn speed-btn" title="切换语速">1.0x</button>
+        <button id="btnReset" class="ctrl-btn" title="重置到第1步">重置</button>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================
+      // 1. 教学步骤配置（4步：精炼高亮字幕 + 详尽不跳步语音稿）
+      // =========================================================
+      const SCALE = 26; // 1cm = 26px
+      const MAX_SHIFT = 12.4; // 图①到图③的精确平移距离（cm）
+
+      const STEPS = [
+        {
+          badge: '第1步 · 审题与平移',
+          subtitle: '两直角三角形完全相同，平移不改变<span class="hl">形状、大小</span>和<span class="hl-cyan">垂直关系</span>；向右平移 <span class="hl">12.4cm</span> 后，点 E 恰好落在 AB 上。',
+          speech: '同学们好！我们先来审题并还原平移过程。题目给出三角形ABC和三角形DEF是两个形状、大小完全相同的直角三角形，三边长分别为6厘米、8厘米和10厘米。图一中，点C与点D重合。现在把三角形ABC沿直线向右平移，平移不会改变图形的形状和大小，也不会改变角B等于90度的垂直关系。当平移到图三的位置时，点B移动到了点D右侧6.4厘米处，此时点E恰好落在边AB上，且点D、B、F、C在同一条直线上。你可以拖动下方滑块，亲手感受一下这个平移过程。'
+        },
+        {
+          badge: '第2步 · 全等与垂直',
+          subtitle: '由全等得 <span class="hl">DE=8, EF=6, DF=10</span> 且 <span class="hl">∠DEF=90°</span>；由平移知 <span class="hl-cyan">EB⊥DF</span>，故 EB 是斜边 DF 上的高！',
+          speech: '第二步，我们来挖掘题目中的隐含条件。因为两个直角三角形完全相同，所以对应边相等：DE等于AB等于8厘米，EF等于BC等于6厘米，斜边DF等于AC等于10厘米，同时角DEF等于90度。又因为平移保持垂直关系不变，AB垂直于底边DF，而点E就在AB上，所以线段EB垂直于DF。这意味着，线段EB既是目标三角形EBF的高，也是直角三角形DEF斜边DF上的高！'
+        },
+        {
+          badge: '第3步 · 等面积法求高',
+          subtitle: '同一三角形两种算法：<span class="hl-cyan">½×8×6 = 24</span> 与 <span class="hl">½×10×EB = 24</span>，轻松解得 <span class="hl">EB = 4.8cm</span>。',
+          speech: '第三步，利用等面积法求出高EB的长度。观察直角三角形DEF，我们可以用两种方法来计算它的面积。第一种视角，用两条直角边DE和EF来算，面积等于二分之一乘以8乘以6，等于24平方厘米。第二种视角，把斜边DF看作底，线段EB看作高，面积等于二分之一乘以10乘以EB。因为算的是同一个三角形的面积，所以二分之一乘以10乘以EB等于24，解方程立刻得出，高EB等于4.8厘米。'
+        },
+        {
+          badge: '第4步 · 求底与面积',
+          subtitle: '底边 <span class="hl-cyan">BF = 10 − 6.4 = 3.6cm</span>，故 <span class="hl">S△EBF = ½×3.6×4.8 = 8.64cm²</span>（同高面积比 <span class="hl">24×0.36 = 8.64</span> 双重验证）。',
+          speech: '最后一步，求出底边BF和目标三角形的面积。因为斜边DF总长10厘米，题目已知BD等于6.4厘米，所以底边BF等于10减去6.4，等于3.6厘米。现在三角形EBF的底和高都知道了，代入面积公式：二分之一乘以3.6乘以4.8，结果等于8.64平方厘米。我们还可以用同高面积比来巧算验证：三角形EBF与三角形DEF等高，面积比就等于底边之比3.6比10，也就是0.36，用24乘以0.36，同样等于8.64平方厘米！两种方法双重验证，答案准确无误。'
+        }
+      ];
+
+      // =========================================================
+      // 2. 状态管理与 DOM 引用
+      // =========================================================
+      const state = {
+        step: 0,
+        shiftCm: 0,
+        animFrame: null,
+        isPlaying: false,
+        speeds: [0.85, 1.0, 1.25, 1.5],
+        speedIdx: 1,
+        // 各步骤互动子状态
+        step2ShowCongruent: true,
+        step2ShowRightAngles: true,
+        step3Mode: 'both', // 'legs' | 'hyp' | 'both'
+        step4Method: 'formula', // 'formula' | 'ratio'
+        autoNextTimer: null
+      };
+
+      const el = {
+        triABC: document.getElementById('triABC'),
+        labelB: document.getElementById('labelB'),
+        labelC: document.getElementById('labelC'),
+        labelD: document.getElementById('labelD'),
+        layerTranslateArrow: document.getElementById('layerTranslateArrow'),
+        layerHighlights: document.getElementById('layerHighlights'),
+        hlDE: document.getElementById('hlDE'),
+        hlEF: document.getElementById('hlEF'),
+        hlDF: document.getElementById('hlDF'),
+        hlEB: document.getElementById('hlEB'),
+        hlBF: document.getElementById('hlBF'),
+        layerRightAngles: document.getElementById('layerRightAngles'),
+        layerDimsDEF: document.getElementById('layerDimsDEF'),
+        layerDimEB: document.getElementById('layerDimEB'),
+        textEB: document.getElementById('textEB'),
+        layerDimsBase: document.getElementById('layerDimsBase'),
+        layerEBF: document.getElementById('layerEBF'),
+        stepWidget: document.getElementById('stepWidget'),
+        subBadge: document.getElementById('subBadge'),
+        subText: document.getElementById('subText'),
+        btnPrev: document.getElementById('btnPrev'),
+        btnPlay: document.getElementById('btnPlay'),
+        btnNext: document.getElementById('btnNext'),
+        btnSpeed: document.getElementById('btnSpeed'),
+        btnReset: document.getElementById('btnReset'),
+        dots: Array.from(document.querySelectorAll('.step-dot'))
+      };
+
+      // =========================================================
+      // 3. SVG 几何渲染与动画控制
+      // =========================================================
+      function setTranslateCm(cm) {
+        state.shiftCm = Math.max(0, Math.min(MAX_SHIFT, cm));
+        const px = state.shiftCm * SCALE;
+        el.triABC.setAttribute('transform', `translate(${px.toFixed(2)}, 0)`);
+
+        // 动态微调点 C 和点 D 标签，避免图①重合时重叠
+        if (state.shiftCm < 0.8) {
+          el.labelD.textContent = 'C(D)';
+          el.labelD.setAttribute('x', '298');
+          el.labelC.setAttribute('opacity', '0');
+        } else {
+          el.labelD.textContent = 'D';
+          el.labelD.setAttribute('x', '299');
+          el.labelC.setAttribute('opacity', '1');
+        }
+
+        // 同步步骤1滑块 UI（如果存在）
+        const slider = document.getElementById('shiftSlider');
+        const badge = document.getElementById('shiftVal');
+        if (slider) slider.value = state.shiftCm.toFixed(1);
+        if (badge) badge.textContent = `${state.shiftCm.toFixed(1)} cm`;
+      }
+
+      function animateTranslateTo(targetCm, duration = 1100) {
+        if (state.animFrame) cancelAnimationFrame(state.animFrame);
+        const startCm = state.shiftCm;
+        const delta = targetCm - startCm;
+        if (Math.abs(delta) < 0.01) {
+          setTranslateCm(targetCm);
+          return;
+        }
+        const startTime = performance.now();
+        function tick(now) {
+          const t = Math.min(1, (now - startTime) / duration);
+          // easeInOutCubic
+          const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+          setTranslateCm(startCm + delta * ease);
+          if (t < 1) {
+            state.animFrame = requestAnimationFrame(tick);
+          } else {
+            state.animFrame = null;
+          }
+        }
+        state.animFrame = requestAnimationFrame(tick);
+      }
+
+      function hideAllOverlays() {
+        el.layerTranslateArrow.setAttribute('opacity', '0');
+        el.layerHighlights.setAttribute('opacity', '0');
+        el.hlDE.setAttribute('opacity', '0');
+        el.hlEF.setAttribute('opacity', '0');
+        el.hlDF.setAttribute('opacity', '0');
+        el.hlEB.setAttribute('opacity', '0');
+        el.hlBF.setAttribute('opacity', '0');
+        el.layerRightAngles.setAttribute('opacity', '0');
+        el.layerDimsDEF.setAttribute('opacity', '0');
+        el.layerDimEB.setAttribute('opacity', '0');
+        el.layerDimsBase.setAttribute('opacity', '0');
+        el.layerEBF.setAttribute('opacity', '0');
+      }
+
+      function updateVisualsForCurrentStep() {
+        hideAllOverlays();
+
+        if (state.step === 0) {
+          el.layerTranslateArrow.setAttribute('opacity', '1');
+        } else if (state.step === 1) {
+          setTranslateCm(MAX_SHIFT);
+          el.layerDimsDEF.setAttribute('opacity', '1');
+          el.layerRightAngles.setAttribute('opacity', state.step2ShowRightAngles ? '1' : '0');
+          if (state.step2ShowCongruent) {
+            el.layerHighlights.setAttribute('opacity', '1');
+            el.hlDE.setAttribute('opacity', '0.85');
+            el.hlEF.setAttribute('opacity', '0.85');
+          }
+        } else if (state.step === 2) {
+          setTranslateCm(MAX_SHIFT);
+          el.layerDimsDEF.setAttribute('opacity', '1');
+          el.layerRightAngles.setAttribute('opacity', '1');
+          el.layerDimEB.setAttribute('opacity', '1');
+          el.layerHighlights.setAttribute('opacity', '1');
+
+          if (state.step3Mode === 'legs') {
+            el.hlDE.setAttribute('opacity', '1');
+            el.hlEF.setAttribute('opacity', '1');
+            el.textEB.textContent = 'EB = ?';
+          } else if (state.step3Mode === 'hyp') {
+            el.hlDF.setAttribute('opacity', '1');
+            el.hlEB.setAttribute('opacity', '1');
+            el.textEB.textContent = 'EB = 4.8cm';
+          } else {
+            el.hlDE.setAttribute('opacity', '0.85');
+            el.hlEF.setAttribute('opacity', '0.85');
+            el.hlDF.setAttribute('opacity', '0.85');
+            el.hlEB.setAttribute('opacity', '0.95');
+            el.textEB.textContent = 'EB = 4.8cm';
+          }
+        } else if (state.step === 3) {
+          setTranslateCm(MAX_SHIFT);
+          el.layerEBF.setAttribute('opacity', '1');
+          el.layerRightAngles.setAttribute('opacity', '1');
+          el.layerDimEB.setAttribute('opacity', '1');
+          el.textEB.textContent = 'EB = 4.8cm';
+          el.layerDimsBase.setAttribute('opacity', '1');
+          el.layerDimsDEF.setAttribute('opacity', '1');
+          el.layerHighlights.setAttribute('opacity', '1');
+
+          if (state.step4Method === 'formula') {
+            el.hlEB.setAttribute('opacity', '0.95');
+            el.hlBF.setAttribute('opacity', '1');
+          } else {
+            el.hlDF.setAttribute('opacity', '0.9');
+            el.hlBF.setAttribute('opacity', '1');
+          }
+        }
+      }
+
+      // =========================================================
+      // 4. 专属互动栏动态渲染
+      // =========================================================
+      function renderStepWidget() {
+        if (state.step === 0) {
+          el.stepWidget.innerHTML = `
+            <div class="slider-wrap">
+              <span class="widget-label">平移距离：</span>
+              <input id="shiftSlider" type="range" min="0" max="12.4" step="0.1" value="${state.shiftCm.toFixed(1)}" aria-label="平移距离滑块" />
+              <span id="shiftVal" class="dist-badge">${state.shiftCm.toFixed(1)} cm</span>
+            </div>
+            <div class="widget-group">
+              <button class="widget-btn" id="btnFig1">回到图①</button>
+              <button class="widget-btn active" id="btnFig3">定位图③</button>
+            </div>
+          `;
+          document.getElementById('shiftSlider').addEventListener('input', (e) => {
+            if (state.animFrame) cancelAnimationFrame(state.animFrame);
+            setTranslateCm(parseFloat(e.target.value));
+          });
+          document.getElementById('btnFig1').addEventListener('click', () => animateTranslateTo(0, 800));
+          document.getElementById('btnFig3').addEventListener('click', () => animateTranslateTo(MAX_SHIFT, 900));
+        } else if (state.step === 1) {
+          el.stepWidget.innerHTML = `
+            <div class="widget-group">
+              <span class="widget-label">隐含条件开关：</span>
+              <button id="btnToggleCong" class="widget-btn ${state.step2ShowCongruent ? 'active' : ''}">全等对应边高亮</button>
+              <button id="btnToggleRA" class="widget-btn ${state.step2ShowRightAngles ? 'active' : ''}">${state.step2ShowRightAngles ? '隐藏' : '显示'}直角符号</button>
+            </div>
+            <span class="formula-chip">DE=8, EF=6, DF=10, EB⊥DF</span>
+          `;
+          document.getElementById('btnToggleCong').addEventListener('click', () => {
+            state.step2ShowCongruent = !state.step2ShowCongruent;
+            renderStepWidget();
+            updateVisualsForCurrentStep();
+          });
+          document.getElementById('btnToggleRA').addEventListener('click', () => {
+            state.step2ShowRightAngles = !state.step2ShowRightAngles;
+            renderStepWidget();
+            updateVisualsForCurrentStep();
+          });
+        } else if (state.step === 2) {
+          el.stepWidget.innerHTML = `
+            <div class="widget-group">
+              <button id="btnViewLegs" class="widget-btn ${state.step3Mode === 'legs' ? 'active' : ''}">视角1：两直角边 (½×8×6=24)</button>
+              <button id="btnViewHyp" class="widget-btn orange ${state.step3Mode === 'hyp' ? 'active' : ''}">视角2：斜边×高 (½×10×EB)</button>
+            </div>
+            <span class="formula-chip">½×10×EB = 24 ⇒ EB = 4.8cm</span>
+          `;
+          document.getElementById('btnViewLegs').addEventListener('click', () => {
+            state.step3Mode = 'legs';
+            renderStepWidget();
+            updateVisualsForCurrentStep();
+          });
+          document.getElementById('btnViewHyp').addEventListener('click', () => {
+            state.step3Mode = 'hyp';
+            renderStepWidget();
+            updateVisualsForCurrentStep();
+          });
+        } else if (state.step === 3) {
+          el.stepWidget.innerHTML = `
+            <div class="widget-group">
+              <button id="btnM1" class="widget-btn teal ${state.step4Method === 'formula' ? 'active' : ''}">方法一：底×高÷2</button>
+              <button id="btnM2" class="widget-btn orange ${state.step4Method === 'ratio' ? 'active' : ''}">方法二：同高面积比巧算</button>
+            </div>
+            <span class="formula-chip">${
+              state.step4Method === 'formula'
+                ? 'S△EBF = ½ × 3.6 × 4.8 = 8.64 cm²'
+                : 'S△EBF = 24 × (3.6 / 10) = 8.64 cm²'
+            }</span>
+          `;
+          document.getElementById('btnM1').addEventListener('click', () => {
+            state.step4Method = 'formula';
+            renderStepWidget();
+            updateVisualsForCurrentStep();
+          });
+          document.getElementById('btnM2').addEventListener('click', () => {
+            state.step4Method = 'ratio';
+            renderStepWidget();
+            updateVisualsForCurrentStep();
+          });
+        }
+      }
+
+      // =========================================================
+      // 5. 语音合成（Web Speech API）
+      // =========================================================
+      const synth = window.speechSynthesis || null;
+      let zhVoice = null;
+
+      function loadVoices() {
+        if (!synth) return;
+        const voices = synth.getVoices();
+        zhVoice = voices.find(v => /zh-CN|zh_CN/i.test(v.lang)) ||
+                  voices.find(v => /zh/i.test(v.lang)) || null;
+      }
+      if (synth) {
+        loadVoices();
+        if (typeof synth.onvoiceschanged !== 'undefined') {
+          synth.onvoiceschanged = loadVoices;
+        }
+      }
+
+      function stopSpeech() {
+        clearTimeout(state.autoNextTimer);
+        if (synth) synth.cancel();
+      }
+
+      function speakCurrentStep() {
+        stopSpeech();
+        if (!synth) return;
+        const utter = new SpeechSynthesisUtterance(STEPS[state.step].speech);
+        utter.lang = 'zh-CN';
+        if (zhVoice) utter.voice = zhVoice;
+        utter.rate = state.speeds[state.speedIdx];
+        utter.onend = () => {
+          if (!state.isPlaying) return;
+          if (state.step < STEPS.length - 1) {
+            state.autoNextTimer = setTimeout(() => {
+              if (state.isPlaying) goToStep(state.step + 1, true);
+            }, 900);
+          } else {
+            setPlayingUI(false);
+          }
+        };
+        synth.speak(utter);
+      }
+
+      function setPlayingUI(playing) {
+        state.isPlaying = playing;
+        el.btnPlay.textContent = playing ? '⏸ 暂停讲解' : '▶ 播放讲解';
+      }
+
+      // =========================================================
+      // 6. 步骤切换与控制栏事件
+      // =========================================================
+      function goToStep(index, autoSpeak = false) {
+        stopSpeech();
+        state.step = Math.max(0, Math.min(STEPS.length - 1, index));
+
+        // 更新字幕与进度点
+        el.subBadge.textContent = STEPS[state.step].badge;
+        el.subText.innerHTML = STEPS[state.step].subtitle;
+        el.dots.forEach((d, i) => d.classList.toggle('active', i === state.step));
+        el.btnPrev.disabled = state.step === 0;
+        el.btnNext.disabled = state.step === STEPS.length - 1;
+
+        renderStepWidget();
+        updateVisualsForCurrentStep();
+
+        if (state.step === 0) {
+          setTranslateCm(0);
+          setTimeout(() => animateTranslateTo(MAX_SHIFT, 1400), 180);
+        }
+
+        if (autoSpeak) {
+          setPlayingUI(true);
+          speakCurrentStep();
+        } else {
+          setPlayingUI(false);
+        }
+      }
+
+      el.btnPlay.addEventListener('click', () => {
+        if (state.isPlaying) {
+          stopSpeech();
+          setPlayingUI(false);
+        } else {
+          setPlayingUI(true);
+          speakCurrentStep();
+        }
+      });
+
+      el.btnPrev.addEventListener('click', () => goToStep(state.step - 1, state.isPlaying));
+      el.btnNext.addEventListener('click', () => goToStep(state.step + 1, state.isPlaying));
+
+      el.btnSpeed.addEventListener('click', () => {
+        state.speedIdx = (state.speedIdx + 1) % state.speeds.length;
+        el.btnSpeed.textContent = `${state.speeds[state.speedIdx]}x`;
+        if (state.isPlaying) speakCurrentStep();
+      });
+
+      el.btnReset.addEventListener('click', () => {
+        state.step2ShowCongruent = true;
+        state.step2ShowRightAngles = true;
+        state.step3Mode = 'both';
+        state.step4Method = 'formula';
+        goToStep(0, false);
+      });
+
+      el.dots.forEach((dot) => {
+        dot.addEventListener('click', () => {
+          goToStep(parseInt(dot.dataset.step, 10), state.isPlaying);
+        });
+      });
+
+      // 键盘快捷键：空格播放/暂停，左右方向键切换步骤
+      window.addEventListener('keydown', (e) => {
+        if (e.target && e.target.tagName === 'INPUT') return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          el.btnPlay.click();
+        } else if (e.code === 'ArrowLeft' && state.step > 0) {
+          goToStep(state.step - 1, state.isPlaying);
+        } else if (e.code === 'ArrowRight' && state.step < STEPS.length - 1) {
+          goToStep(state.step + 1, state.isPlaying);
+        }
+      });
+
+      // 初始化进入第1步
+      goToStep(0, false);
+    })();
+  </script>
+</body>
+</html>
